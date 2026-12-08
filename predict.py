@@ -1,14 +1,21 @@
+import os
 import joblib
+import numpy as np
 import pandas as pd
 
-artifact = joblib.load("crashworthiness_champion_v2.joblib")
-models = artifact["models"]
-features = artifact["features"]
+MODEL_PATH = os.path.join(os.path.dirname(__file__), "models", "crashworthiness_champion_v2.joblib")
+if not os.path.exists(MODEL_PATH):
+    MODEL_PATH = "crashworthiness_champion_v2.joblib"
+
+_artifact = joblib.load(MODEL_PATH)
+_models = _artifact["models"]
+_features = _artifact["features"]
+_targets = _artifact["targets"]
 
 def predict_specimen(specs: dict) -> dict:
-    row = {col: specs.get(col, None) for col in features}
+    row = {col: specs.get(col, np.nan) for col in _features}
     X_new = pd.DataFrame([row])
-    preds = {target: float(models[target].predict(X_new)[0]) for target in models}
+    preds = {t: float(_models[t].predict(X_new)[0]) for t in _targets}
     preds["cfe_pct"] = max(0.0, min(100.0, preds["cfe_pct"]))
     return preds
 
