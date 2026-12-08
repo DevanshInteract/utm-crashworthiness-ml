@@ -1,8 +1,6 @@
-@"
 streamlit
 scikit-learn
 xgboost
 pandas
 numpy
 joblib
-"@ | Set-Content -Path requirements.txt -Encoding UTF8
